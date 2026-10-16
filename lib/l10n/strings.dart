@@ -261,6 +261,8 @@ class T {
       '📷  Couple photo on the widget', '📷  Foto de pareja en el widget');
   String buyPremium(String price) => _p('Quero o Premium  •  $price',
       'Get Premium  •  $price', 'Quiero Premium  •  $price');
+  String get getPremium =>
+      _p('Quero o Premium', 'Get Premium', 'Quiero Premium');
   String get restore => _p('Restaurar compra', 'Restore purchase', 'Restaurar compra');
   String get processing => _p('Processando…', 'Processing…', 'Procesando…');
   String get allFree => _p('Tudo isto é grátis', 'All this is free', 'Todo esto es gratis');

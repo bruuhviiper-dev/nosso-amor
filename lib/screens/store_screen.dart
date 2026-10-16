@@ -73,17 +73,25 @@ class StoreScreen extends StatelessWidget {
                     // quando a loja responde.
                     child: ListenableBuilder(
                       listenable: PurchaseService.instance,
-                      builder: (context, _) => FilledButton(
-                        style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.brand,
-                            padding: const EdgeInsets.symmetric(vertical: 14)),
-                        onPressed: () => _buy(context, tr),
-                        child: Text(
-                            tr.buyPremium(PurchaseService.instance.priceLabel),
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800)),
-                      ),
+                      builder: (context, _) {
+                        final price = PurchaseService.instance.priceLabel;
+                        return FilledButton(
+                          style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppTheme.brand,
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14)),
+                          onPressed: () => _buy(context, tr),
+                          // Com preço localizado mostra "• preço"; sem ele, só o
+                          // rótulo — nunca uma moeda fixa errada.
+                          child: Text(
+                              price.trim().isEmpty
+                                  ? tr.getPremium
+                                  : tr.buyPremium(price),
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 8),

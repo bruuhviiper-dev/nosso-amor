@@ -17,8 +17,9 @@ class PurchaseService extends ChangeNotifier {
   void Function(String id)? _onEntitlement;
   ProductDetails? _premium;
 
-  /// Preço REAL localizado da Play; fallback só até a loja responder.
-  String get priceLabel => _premium?.price ?? 'R\$ 9,90';
+  /// Preço REAL localizado da Play (moeda por país). Vazio até a loja responder
+  /// — nunca uma moeda fixa.
+  String get priceLabel => _premium?.price ?? '';
 
   void onEntitlement(void Function(String id) cb) => _onEntitlement = cb;
 
