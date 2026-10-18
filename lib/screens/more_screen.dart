@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_info.dart';
+import '../services/rate_prompt.dart';
 import '../data/app_theme.dart';
 import '../l10n/strings.dart';
 import '../services/app_state.dart';
@@ -87,7 +88,7 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.star_rounded, color: Color(0xFFFBBF24)),
             title: Text(tr.rateApp),
             subtitle: Text(tr.rateSub),
-            onTap: () => _open(AppInfo.playUrl),
+            onTap: () => RatePrompt.openReview(),
           ),
           ListTile(
             leading: const Icon(Icons.ios_share_rounded),

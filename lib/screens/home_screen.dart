@@ -11,6 +11,7 @@ import '../data/couple_questions.dart';
 import '../data/love_messages.dart';
 import '../l10n/strings.dart';
 import '../services/app_state.dart';
+import '../services/rate_prompt.dart';
 
 /// Home: o contador de dias juntos + mensagem de amor do dia.
 class HomeScreen extends StatefulWidget {
@@ -178,6 +179,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _share(AppState s, T tr) {
     Share.share(tr.shareText(
         s.coupleLabel, s.daysTogether, LoveMessages.ofDay(tr.l)));
+    // Compartilhou = bom momento: pede a avaliação nativa num bom momento.
+    RatePrompt.registerPositiveAction();
   }
 
   /// Mensagem + pergunta do dia num card único e compacto (cabe sem rolar).
