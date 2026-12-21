@@ -200,8 +200,8 @@ class T {
   String get rateSub => _p('Sua nota ajuda muito 💛',
       'Your rating helps a lot 💛', 'Tu calificación ayuda 💛');
   String get shareApp => _p('Compartilhar o app', 'Share the app', 'Compartir la app');
-  String get moreApps => _p('Mais apps da Phantom',
-      'More apps by Phantom', 'Más apps de Phantom');
+  String get moreApps => _p('Mais apps da Beggins',
+      'More apps by Beggins', 'Más apps de Beggins');
   String get byDeveloper => _p('Por:', 'By:', 'Por:');
   String get seeAllApps =>
       _p('Ver todos os apps', 'See all apps', 'Ver todas las apps');

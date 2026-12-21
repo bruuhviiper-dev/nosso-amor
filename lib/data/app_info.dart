@@ -2,7 +2,7 @@
 class AppInfo {
   AppInfo._();
 
-  static const developer = 'Phantom Tecnologia';
+  static const developer = 'Beggins Apps';
   static const appName = 'Nosso Amor';
   static const packageId = 'com.nossoamor.contador';
 
@@ -12,7 +12,7 @@ class AppInfo {
   static const playUrl =
       'https://play.google.com/store/apps/details?id=$packageId';
   static const devUrl =
-      'https://play.google.com/store/apps/developer?id=Phantom+Tecnologia';
+      'https://play.google.com/store/apps/developer?id=Beggins+Apps';
 
   static const List<(String, String)> apps = [
     ('Horóscopo do Dia e Signos', 'com.horoscopododia.horoscopo'),
