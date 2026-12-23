@@ -18,6 +18,7 @@ import 'services/notification_service.dart';
 import 'services/purchase_service.dart';
 import 'services/widget_service.dart';
 import 'widgets/banner_ad.dart';
+import 'services/rate_prompt.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
