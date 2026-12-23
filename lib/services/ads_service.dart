@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// AdMob completo: banner, intersticial, app-open, premiado e nativo.
-/// App ID no AndroidManifest: ca-app-pub-5880219350817278~2437685671
+/// App ID no AndroidManifest: ca-app-pub-5880219350817278~7368695370
 class AdsService with WidgetsBindingObserver {
   AdsService._();
   static final AdsService instance = AdsService._();
