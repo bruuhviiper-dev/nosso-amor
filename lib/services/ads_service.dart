@@ -14,10 +14,14 @@ class AdsService {
 
   static const _testBanner = 'ca-app-pub-3940256099942544/6300978111';
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
+  static const _testNative = 'ca-app-pub-3940256099942544/2247696110';
 
   // IDs reais (Nosso Amor — preencher antes de publicar)
   static const _realBanner = 'ca-app-pub-5880219350817278/7641350082';
   static const _realRewarded = 'ca-app-pub-5880219350817278/4836444531';
+  static const _realInterstitial = 'ca-app-pub-5880219350817278/5759337834';
+  static const _realAppOpen = 'ca-app-pub-5880219350817278/4274352424';
+  static const _realNative = 'ca-app-pub-5880219350817278/1818570312';
   static bool _ph(String id) => id.contains('0000000000');
 
   bool _initialized = false;
@@ -28,6 +32,8 @@ class AdsService {
       (_useTestAds || _ph(_realBanner)) ? _testBanner : _realBanner;
   String get _rewardedUnitId =>
       (_useTestAds || _ph(_realRewarded)) ? _testRewarded : _realRewarded;
+  String get nativeUnitId =>
+      (_useTestAds || _ph(_realNative)) ? _testNative : _realNative;
 
   void init() {
     if (_initialized || !_supported) return;
