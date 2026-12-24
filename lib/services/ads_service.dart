@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -138,11 +138,7 @@ class AdsService with WidgetsBindingObserver {
     if (!appOpenEnabled) return;
     if (!_supported || adsRemoved || _showingFullScreenAd) return;
     final now = DateTime.now();
-    if (_lastAppOpenShown == null) {
-      _lastAppOpenShown = now;
-      return;
-    }
-    if (now.difference(_lastAppOpenShown!) < const Duration(minutes: 4)) return;
+    if (now.difference(_lastAppOpenShown!) < const Duration(minutes: 2)) return;
     final ad = _appOpenAd;
     if (ad == null) {
       _loadAppOpen();
