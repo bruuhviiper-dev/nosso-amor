@@ -1,73 +1,112 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_info.dart';
-import '../services/rate_prompt.dart';
 import '../data/app_theme.dart';
-import '../l10n/strings.dart';
 import '../services/app_state.dart';
 import '../services/notification_service.dart';
+import '../services/rate_prompt.dart';
+import '../l10n/strings.dart';
 import 'store_screen.dart';
 import 'widget_screen.dart';
 
-/// Aba "Mais": Premium, widget, avaliar, compartilhar e cross-promo Phantom.
+class _F {
+  final String n, d, pkg;
+  final IconData ic;
+  final Color col;
+  final String? badge;
+  const _F(this.n, this.d, this.pkg, this.ic, this.col, {this.badge});
+  String get url => 'https://play.google.com/store/apps/details?id=$pkg';
+}
+
+const _all = [
+  _F('Calendário 2027', 'Feriados e datas do novo ano',
+    'com.calendarioferiados.calendario', Icons.calendar_month_rounded, Color(0xFF0D9488), badge: '2027'),
+  _F('Versículo do Dia', 'Palavras da Bíblia todo dia',
+    'com.frasesbiblicas.frases_biblicas', Icons.menu_book_rounded, Color(0xFF7C3AED)),
+  _F('Frases do Dia', 'Uma frase inspiradora a cada dia',
+    'com.frasesdiarias.frases_diarias', Icons.format_quote_rounded, Color(0xFFF59E0B)),
+  _F('Salmo do Dia', 'Salmos para fortalecer o espírito',
+    'com.salmododia.salmo', Icons.spa_rounded, Color(0xFF059669)),
+  _F('Bom Dia, Boa Tarde e Boa Noite', 'Mensagens para todo momento',
+    'com.mensagens.mensagens', Icons.wb_sunny_rounded, Color(0xFFEA580C)),
+];
+
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
-  static const _grads = [
-    [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
-    [Color(0xFFE84393), Color(0xFFFD79A8)],
-    [Color(0xFF2563EB), Color(0xFF3B82F6)],
-    [Color(0xFFFF4B2B), Color(0xFFC9184A)],
-    [Color(0xFF6C4BF4), Color(0xFF8E54E9)],
-  ];
-  static const _emojis = ['🔮', '❤️', '📅', '🔥', '💬'];
-
   Future<void> _open(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
   Widget build(BuildContext context) {
-    final apps = AppInfo.otherApps;
-    final tr = T.of(context);
+    final featured = _all.where((a) => a.pkg != AppInfo.packageId).toList();
+    final hero = featured[0];
+    final cards = featured.sublist(1);
+    final t = T.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(tr.moreTitle)),
+      appBar: AppBar(title: Text(t.moreTitle)),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _Hero(app: hero, onTap: () => _open(hero.url)),
+          ),
+          if (cards.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 20, 16, 10),
+              child: Row(children: [
+                Icon(Icons.local_fire_department_rounded, size: 15, color: Color(0xFFF59E0B)),
+                SizedBox(width: 6),
+                Text('Em destaque', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+            SizedBox(
+              height: 152,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemCount: cards.length,
+                itemBuilder: (_, i) => _Card(app: cards[i], onTap: () => _open(cards[i].url)),
+              ),
+            ),
+          ],
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Divider(height: 1),
+          ),
           Consumer<AppState>(
             builder: (c, s, _) => s.isPremium
                 ? const SizedBox.shrink()
                 : ListTile(
-                    leading:
-                        const Icon(Icons.favorite_rounded, color: AppTheme.brand),
-                    title: Text(tr.premiumTitle),
-                    subtitle: Text(tr.premiumSubtitle),
+                    leading: const Icon(Icons.favorite_rounded, color: AppTheme.brand),
+                    title: Text(t.premiumTitle),
+                    subtitle: Text(t.premiumSubtitle),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const StoreScreen())),
                   ),
           ),
           ListTile(
-            leading: const Icon(Icons.add_to_home_screen_rounded,
-                color: Color(0xFF00B894)),
-            title: Text(tr.widgetTile),
-            subtitle: Text(tr.widgetTileSub),
+            leading: const Icon(Icons.add_to_home_screen_rounded, color: Color(0xFF00B894)),
+            title: Text(t.widgetTile),
+            subtitle: Text(t.widgetTileSub),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const WidgetScreen())),
           ),
           Consumer<AppState>(
             builder: (c, s, _) => SwitchListTile(
-              secondary: const Icon(Icons.notifications_active_rounded,
-                  color: Color(0xFFE17055)),
-              title: Text(tr.remindersTile),
-              subtitle: Text(tr.remindersSub),
+              secondary: const Icon(Icons.notifications_active_rounded, color: Color(0xFFE17055)),
+              title: Text(t.remindersTile),
+              subtitle: Text(t.remindersSub),
               value: s.reminderOn,
               onChanged: (v) async {
                 final st = context.read<AppState>();
@@ -76,7 +115,7 @@ class MoreScreen extends StatelessWidget {
                   await NotificationService.instance.reschedule(st);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(tr.remindersOn)));
+                        SnackBar(content: Text(t.remindersOn)));
                   }
                 } else {
                   await NotificationService.instance.cancelAll();
@@ -86,46 +125,58 @@ class MoreScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.star_rounded, color: Color(0xFFFBBF24)),
-            title: Text(tr.rateApp),
-            subtitle: Text(tr.rateSub),
+            title: Text(t.rateApp),
+            subtitle: Text(t.rateSub),
             onTap: () => RatePrompt.openReview(),
           ),
           ListTile(
             leading: const Icon(Icons.ios_share_rounded),
-            title: Text(tr.shareApp),
-            onTap: () => Share.share(tr.shareAppText(AppInfo.playUrl)),
+            title: Text(t.shareApp),
+            onTap: () => Share.share(t.shareAppText(AppInfo.playUrl)),
           ),
-          // Cross-promo: só em português (os outros apps da Phantom são PT).
-          if (tr.l == 'pt') ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
-              child: Row(children: [
-                const Text('✨', style: TextStyle(fontSize: 18)),
-                const SizedBox(width: 8),
-                Text(tr.moreApps,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w900)),
-              ]),
-            ),
-            for (int i = 0; i < apps.length; i++)
-              _PromoCard(
-                title: apps[i].$1,
-                emoji: _emojis[i % _emojis.length],
-                gradient: _grads[i % _grads.length],
-                label: tr.openApp,
-                onTap: () => _open(AppInfo.playUrlFor(apps[i].$2)),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: GestureDetector(
+              onTap: () => _open(AppInfo.devUrl),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF7C3AED),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44, height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.store_rounded, color: Colors.white, size: 24),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Beggins Apps', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                          SizedBox(height: 2),
+                          Text('Veja nossa coleção completa de apps', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 18),
+                  ],
+                ),
               ),
-          ],
-          const SizedBox(height: 16),
+            ),
+          ),
+          const SizedBox(height: 20),
           Center(
-              child: Text('${tr.byDeveloper} ${AppInfo.developer}',
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w600))),
+            child: Text('By: ${AppInfo.developer}',
+              style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600)),
+          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -133,60 +184,116 @@ class MoreScreen extends StatelessWidget {
   }
 }
 
-class _PromoCard extends StatelessWidget {
-  const _PromoCard(
-      {required this.title,
-      required this.emoji,
-      required this.gradient,
-      required this.label,
-      required this.onTap});
-  final String title;
-  final String emoji;
-  final List<Color> gradient;
-  final String label;
+class _Hero extends StatelessWidget {
+  final _F app;
   final VoidCallback onTap;
+  const _Hero({required this.app, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Material(
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: AppTheme.gradient(gradient),
-            borderRadius: BorderRadius.circular(18),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [app.col, app.col.withValues(alpha: 0.75)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(children: [
-                Text(emoji, style: const TextStyle(fontSize: 24)),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(title,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800)),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30)),
-                  child: Text(label,
-                      style: TextStyle(
-                          color: gradient.last,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800)),
-                ),
-              ]),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(color: app.col.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 6)),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 56, height: 56,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(app.ic, color: Colors.white, size: 28),
             ),
-          ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (app.badge != null)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(app.badge!, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+                    ),
+                  Text(app.n, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800, height: 1.2)),
+                  const SizedBox(height: 4),
+                  Text(app.d, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12, height: 1.3)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+              child: Text('Ver', style: TextStyle(color: app.col, fontWeight: FontWeight.w700, fontSize: 13)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final _F app;
+  final VoidCallback onTap;
+  const _Card({required this.app, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 128,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40, height: 40,
+              decoration: BoxDecoration(
+                color: app.col.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(app.ic, color: app.col, size: 20),
+            ),
+            const SizedBox(height: 10),
+            Text(app.n, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.25)),
+            const SizedBox(height: 4),
+            Text(app.d, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.5, color: scheme.onSurface.withValues(alpha: 0.55), height: 1.3)),
+            const Spacer(),
+            Row(
+              children: [
+                Text('Baixar', style: TextStyle(fontSize: 11, color: app.col, fontWeight: FontWeight.w600)),
+                const SizedBox(width: 2),
+                Icon(Icons.open_in_new_rounded, size: 11, color: app.col),
+              ],
+            ),
+          ],
         ),
       ),
     );
