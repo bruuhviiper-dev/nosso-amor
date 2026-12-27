@@ -13,6 +13,7 @@ import '../l10n/strings.dart';
 import '../services/ads_service.dart';
 import '../services/app_state.dart';
 import '../services/rate_prompt.dart';
+import '../widgets/native_ad.dart';
 
 /// Home: o contador de dias juntos + mensagem de amor do dia.
 class HomeScreen extends StatefulWidget {
@@ -110,6 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _milestone(s.daysTogether, tr),
               const SizedBox(height: 12),
               _messageAndQuestion(tr),
+              if (!s.adsRemoved) const NativeAdInline(),
             ],
           ),
         ),
