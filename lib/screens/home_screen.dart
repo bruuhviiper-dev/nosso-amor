@@ -178,8 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _share(AppState s, T tr) {
-    SharePlus.instance.share(ShareParams(text: tr.shareText(
-        s.coupleLabel, s.daysTogether, LoveMessages.ofDay(tr.l))));
+    Share.share(tr.shareText(
+        s.coupleLabel, s.daysTogether, LoveMessages.ofDay(tr.l)));
     RatePrompt.registerPositiveAction();
     AdsService.instance.registerActionAndMaybeShow();
   }

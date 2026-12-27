@@ -132,7 +132,7 @@ class MoreScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.ios_share_rounded),
             title: Text(t.shareApp),
-            onTap: () => SharePlus.instance.share(ShareParams(text: t.shareAppText(AppInfo.playUrl))),
+            onTap: () => Share.share(t.shareAppText(AppInfo.playUrl)),
           ),
           const SizedBox(height: 8),
           Padding(
